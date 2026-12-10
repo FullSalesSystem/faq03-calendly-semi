@@ -1,4 +1,5 @@
 /* Teste A/B da agenda do Playbook (FAQ-03): A (index, 80%) x M (Ingresso premiado, 20%).
+   ENCERRADO em 10/12/2026: só a A no ar, sem sorteio e sem gravação. Teste novo = letra N.
    Arquivo IGUAL nos dois repositórios (faq03-calendly e faq03-calendly-semi).
    Carrega no <head>, ANTES do GTM, para quem cai na outra versão trocar de página antes de qualquer evento.
    Sistema AUXILIAR: não toca no pixel, no CRM, no seletor nem no redirecionamento.
@@ -25,6 +26,16 @@
     for (l in PESOS) tot += PESOS[l];
     for (l in PESOS) { acc += PESOS[l] / tot; if (x < acc) return l; }
     return 'A';
+  }
+
+  // 10/12/2026: teste ENCERRADO. A A (página no ar) venceu: 45,2% x 36,0% de pré-agendamento da M.
+  // Todo mundo vê a A e nada mais é gravado. Quem abrir /m volta para a A (?ab=M ainda mostra a M para conferência).
+  var ENCERRADO = true;
+  if (ENCERRADO) {
+    var naM = /\/m(\.html)?\/?$/.test(location.pathname);
+    if (naM && !/[?&]ab=m(&|$)/i.test(location.search)) { location.replace('/' + location.search + location.hash); return; }
+    window.PB_AB = { experimento: X, id: null, versao: naM ? 'M' : 'A', conta: false };
+    return;
   }
 
   var q = {}; location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function (_, k, v) { q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); });
